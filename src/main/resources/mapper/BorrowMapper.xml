@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.book.mapper.BorrowMapper">
+
+    <insert id="insertBorrow">
+        insert into borrow(user_id,book_id,borrow_time,return_time)
+        values(#{userId},#{bookId},#{borrowTime},#{returnTime})
+    </insert>
+
+    <select id="selectById" resultType="com.book.entity.Borrow">
+        select id,user_id,book_id,borrow_time,return_time
+        from borrow where id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultType="com.book.entity.Borrow">
+        select id,user_id,book_id,borrow_time,return_time
+        from borrow where user_id = #{userId}
+    </select>
+
+    <update id="updateReturnTime">
+        update borrow set return_time = #{returnTime} where id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,13 @@
+# IDEA
+.idea/
+*.iml
+out/
+
+# Maven
+target/
+
+# 日志
+*.log
+
+# 临时http测试文件（可选，看你要不要提交）
+test.http

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.book.mapper.BookMapper">
+
+    <insert id="insertBook">
+        insert into `book`(book_name,author,publisher,stock,create_time)
+        values(#{bookName},#{author},#{publisher},#{stock},#{createTime})
+    </insert>
+
+    <select id="selectById" resultType="com.book.entity.Book">
+        select id,book_name,author,publisher,stock,create_time
+        from `book`
+        where id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.book.entity.Book">
+        select id,book_name,author,publisher,stock,create_time
+        from `book`
+    </select>
+
+    <update id="updateBook">
+        update `book`
+        set book_name=#{bookName},author=#{author},publisher=#{publisher},stock=#{stock},create_time=#{createTime}
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from `book` where id = #{id}
+    </delete>
+
+</mapper>
