@@ -29,12 +29,16 @@ public class UserController {
 public String register(@RequestBody User user){
     try {
         boolean ok = userService.register(user);
-        return ok ? "注册成功" : "注册失败";
+        if(ok){
+            return "注册成功";
+        }else{
+            return "用户名已存在";
+        }
     } catch (Exception e) {
-        e.printStackTrace();
-        return "异常：" + e.getMessage();
+        return "注册异常：" + e.getMessage();
     }
 }
+
 
 
 

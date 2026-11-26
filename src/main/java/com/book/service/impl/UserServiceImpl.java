@@ -22,8 +22,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean register(User user) {
+        // 先根据用户名查询
+        User existUser = userMapper.selectByUsername(user.getUsername());
+        if (existUser != null) {
+            // 用户名已存在，直接返回 false
+            return false;
+        }
         return userMapper.insertUser(user) > 0;
     }
+
 
     @Override
     public User getUserById(Integer id) {

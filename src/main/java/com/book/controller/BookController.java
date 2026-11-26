@@ -12,7 +12,7 @@ public class BookController {
     @Resource
     private BookService bookService;
 
-    @PostMapping
+    @PostMapping("/add")
     public String add(@RequestBody Book book){
         boolean ok = bookService.addBook(book);
         return ok ? "新增图书成功" : "新增失败";
@@ -23,12 +23,12 @@ public class BookController {
         return bookService.getBookById(id);
     }
 
-    @GetMapping
+    @GetMapping("/list")
     public List<Book> list(){
         return bookService.listBook();
     }
 
-    @PutMapping
+    @PutMapping("/update")
     public String update(@RequestBody Book book){
         boolean ok = bookService.updateBook(book);
         return ok ? "修改成功" : "修改失败";

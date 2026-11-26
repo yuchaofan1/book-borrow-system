@@ -12,7 +12,7 @@ public class BorrowController {
     @Resource
     private BorrowService borrowService;
 
-    @PostMapping
+    @PostMapping("/add")
     public String borrow(@RequestBody Borrow borrow){
         boolean ok = borrowService.borrowBook(borrow);
         return ok ? "借书成功" : "借书失败";
