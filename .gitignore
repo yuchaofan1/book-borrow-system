@@ -1,13 +1,60 @@
-# IDEA
+# --------------------------
+# 操作系统临时文件
+# --------------------------
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# --------------------------
+# IntelliJ IDEA
+# --------------------------
 .idea/
 *.iml
+*.iws
+*.ipr
 out/
 
-# Maven
+# --------------------------
+# Maven 构建产物
+# --------------------------
 target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
 
-# 日志
+# --------------------------
+# 日志文件
+# --------------------------
 *.log
+logs/
 
-# 临时http测试文件（可选，看你要不要提交）
+# --------------------------
+# 前端依赖与构建
+# --------------------------
+node_modules/
+dist/
+build/
+.cache/
+
+# --------------------------
+# 本地临时文件
+# --------------------------
 test.http
+*.tmp
+*.temp
+.vscode/
