@@ -57,7 +57,7 @@ const bookForm = ref({
 
 // 获取图书列表
 const getList = async () => {
-  const res = await request.get('/book')
+  const res = await request.get('/book/list')
   bookList.value = res.data
 }
 
