@@ -13,6 +13,7 @@ public class BookServiceImpl implements BookService {
     @Resource
     private BookMapper bookMapper;
 
+
     @Override
     public boolean addBook(Book book) {
         book.setCreateTime(new Date());
@@ -38,4 +39,5 @@ public class BookServiceImpl implements BookService {
     public boolean deleteBook(Integer id) {
         return bookMapper.deleteById(id) > 0;
     }
+
 }

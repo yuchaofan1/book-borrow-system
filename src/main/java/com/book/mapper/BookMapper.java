@@ -9,4 +9,6 @@ public interface BookMapper {
     List<Book> selectAll();
     int updateBook(Book book);
     int deleteById(Integer id);
+    int decreaseStock(Integer id);
+    int increaseStock(Integer id);
 }
