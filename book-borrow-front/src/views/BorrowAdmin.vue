@@ -1,10 +1,31 @@
 <template>
-  <div class="page">
-    <div class="head">
-      <h2>借阅管理</h2>
-      <el-input v-model.number="filters.userId" placeholder="用户 ID" style="width: 110px;" clearable />
-      <el-input v-model.number="filters.bookId" placeholder="图书 ID" style="width: 110px;" clearable />
-      <el-select v-model="filters.status" placeholder="状态" style="width: 130px;" clearable>
+  <div class="page admin-page">
+    <header class="page-head">
+      <div class="page-head-copy">
+        <p class="eyebrow">ADMINISTRATION · 借阅</p>
+        <h1 class="page-title">借阅管理</h1>
+        <p class="page-sub">查看全部借阅记录，处理逾期与代还。所有操作都会立即回补库存。</p>
+      </div>
+      <div class="head-actions">
+        <el-tag effect="plain">共 {{ total }} 条记录</el-tag>
+        <el-button @click="load">刷新记录</el-button>
+      </div>
+    </header>
+
+    <section class="filter-bar">
+      <el-input
+        v-model.number="filters.userId"
+        class="id-filter"
+        placeholder="用户 ID"
+        clearable
+      />
+      <el-input
+        v-model.number="filters.bookId"
+        class="id-filter"
+        placeholder="图书 ID"
+        clearable
+      />
+      <el-select v-model="filters.status" class="status-filter" placeholder="状态" clearable>
         <el-option label="全部" value="" />
         <el-option label="在借" value="borrowing" />
         <el-option label="已逾期" value="overdue" />
@@ -12,48 +33,55 @@
       </el-select>
       <el-button type="primary" @click="search">查询</el-button>
       <el-button @click="reset">重置</el-button>
-    </div>
+      <span class="filter-note">代还只对未归还记录生效</span>
+    </section>
 
-    <el-table :data="list" border style="margin-top: 16px;">
-      <el-table-column prop="id" label="记录 ID" width="80"></el-table-column>
-      <el-table-column label="借阅人" width="140">
-        <template #default="{ row }">{{ userName(row.userId) }}</template>
-      </el-table-column>
-      <el-table-column label="图书" min-width="160">
-        <template #default="{ row }">{{ bookName(row.bookId) }}</template>
-      </el-table-column>
-      <el-table-column label="借书时间" width="170">
-        <template #default="{ row }">{{ fmt(row.borrowTime) }}</template>
-      </el-table-column>
-      <el-table-column label="应还时间" width="170">
-        <template #default="{ row }">{{ fmt(row.dueTime) }}</template>
-      </el-table-column>
-      <el-table-column label="归还时间" width="170">
-        <template #default="{ row }">{{ fmt(row.returnTime) }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="100">
-        <template #default="{ row }">
-          <el-tag :type="statusType(row)">{{ statusText(row) }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" width="110">
-        <template #default="{ row }">
-          <el-button size="small" type="primary" :disabled="!!row.returnTime" @click="doReturn(row)">
-            代还
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <section class="table-card">
+      <el-table :data="list">
+        <el-table-column prop="id" label="记录 ID" width="76"></el-table-column>
+        <el-table-column label="借阅人" width="135">
+          <template #default="{ row }">{{ userName(row.userId) }}</template>
+        </el-table-column>
+        <el-table-column label="图书" min-width="210">
+          <template #default="{ row }">
+            <span class="book-title">{{ bookName(row.bookId) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="借书时间" width="150">
+          <template #default="{ row }">{{ fmt(row.borrowTime) }}</template>
+        </el-table-column>
+        <el-table-column label="应还时间" width="150">
+          <template #default="{ row }">{{ fmt(row.dueTime) }}</template>
+        </el-table-column>
+        <el-table-column label="归还时间" width="150">
+          <template #default="{ row }">{{ fmt(row.returnTime) }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="96">
+          <template #default="{ row }">
+            <el-tag :type="statusType(row)" effect="plain">{{ statusText(row) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="98">
+          <template #default="{ row }">
+            <el-button size="small" type="primary" :disabled="!!row.returnTime" @click="doReturn(row)">
+              代还
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <el-pagination
-      style="margin-top: 16px; justify-content: flex-end;"
-      background
-      layout="total, prev, pager, next"
-      :total="total"
-      :page-size="size"
-      :current-page="page"
-      @current-change="changePage"
-    />
+      <div v-if="total > 0" class="table-footer">
+        <el-pagination
+          background
+          layout="total, prev, pager, next"
+          :total="total"
+          :page-size="size"
+          :current-page="page"
+          :hide-on-single-page="true"
+          @current-change="changePage"
+        />
+      </div>
+    </section>
   </div>
 </template>
 
@@ -164,17 +192,29 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page {
-  padding: 20px;
+.admin-page {
+  padding-top: 4px;
 }
-.head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+
+.id-filter {
+  width: 112px;
 }
-.head h2 {
-  margin: 0 8px 0 0;
-  font-size: 18px;
-  color: #303133;
+
+.status-filter {
+  width: 128px;
+}
+
+.book-title {
+  color: #453326;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 640px) {
+  .id-filter,
+  .status-filter {
+    width: 100%;
+  }
 }
 </style>

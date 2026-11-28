@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { readUser } from '../utils/auth'
 import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
 import BookList from '../views/BookList.vue'
@@ -28,16 +29,13 @@ const router = createRouter({
 // 登录守卫：未登录只能访问登录页和注册页；管理页还要求 role=admin
 const publicPaths = ['/login', '/register']
 router.beforeEach((to) => {
-  const raw = localStorage.getItem('user')
+  const user = readUser()
   const token = localStorage.getItem('token')
-  if (!publicPaths.includes(to.path) && (!raw || !token)) {
+  if (!publicPaths.includes(to.path) && (!user || !token)) {
     return '/login'
   }
-  if (to.meta.requiresAdmin) {
-    const user = JSON.parse(raw || 'null')
-    if (!user || user.role !== 'admin') {
-      return '/book'
-    }
+  if (to.meta.requiresAdmin && (!user || user.role !== 'admin')) {
+    return '/book'
   }
   return true
 })

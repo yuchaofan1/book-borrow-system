@@ -1,22 +1,65 @@
 <template>
-  <el-card style="width: 400px; margin: 100px auto;">
-    <h3 style="text-align: center;">注册</h3>
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-      <el-form-item label="用户名" prop="username">
-        <el-input v-model="form.username" placeholder="3 到 20 个字符"></el-input>
-      </el-form-item>
-      <el-form-item label="密码" prop="password">
-        <el-input v-model="form.password" type="password" placeholder="6 到 20 个字符"></el-input>
-      </el-form-item>
-      <el-form-item label="姓名" prop="name">
-        <el-input v-model="form.name" placeholder="用于页面显示"></el-input>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="register">注册</el-button>
-        <el-button @click="goLogin">返回登录</el-button>
-      </el-form-item>
-    </el-form>
-  </el-card>
+  <div class="auth-page">
+    <section class="auth-visual">
+      <p class="auth-kicker"><span class="auth-seal">书</span> NEW READER · 2026</p>
+      <h1>从今天起，<br /><em>把阅读留在身边。</em></h1>
+      <p class="auth-lead">
+        注册一个借阅账号，建立自己的阅读清单。借一本书，读一段安静的时间，再把它交到下一位读者手里。
+      </p>
+      <div class="book-spines" aria-hidden="true">
+        <span class="spine-a">读</span>
+        <span class="spine-b">书</span>
+        <span class="spine-c">日</span>
+        <span class="spine-d">记</span>
+      </div>
+      <blockquote class="blockquote">
+        “阅读不是为了逃离生活，而是为了更清楚地回到生活。”
+        <cite>— 书香借阅</cite>
+      </blockquote>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card-head">
+        <span class="auth-seal">书</span>
+        <div>
+          <strong>书香借阅</strong>
+          <span>图书借阅管理系统</span>
+        </div>
+      </div>
+
+      <p class="auth-eyebrow">JOIN THE LIBRARY</p>
+      <h2>创建账号</h2>
+      <p class="auth-sub">注册后即可借阅馆藏图书。</p>
+
+      <el-form
+        ref="formRef"
+        class="auth-form"
+        :model="form"
+        :rules="rules"
+        label-position="top"
+        @submit.prevent="register"
+      >
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="form.username" placeholder="3 到 20 个字符" autocomplete="username"></el-input>
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input
+            v-model="form.password"
+            type="password"
+            placeholder="6 到 20 个字符"
+            autocomplete="new-password"
+            show-password
+          ></el-input>
+        </el-form-item>
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="form.name" placeholder="用于页面显示" autocomplete="name"></el-input>
+        </el-form-item>
+        <el-button class="auth-submit" type="primary" @click="register">注 册</el-button>
+      </el-form>
+
+      <p class="auth-foot">已有账号？<router-link to="/login">返回登录</router-link></p>
+    </section>
+  </div>
 </template>
 
 <script setup>
@@ -24,8 +67,8 @@ import { ref } from 'vue'
 import request from '../utils/request'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
-const router = useRouter()
 
+const router = useRouter()
 const formRef = ref(null)
 const form = ref({
   username: '',
@@ -59,9 +102,5 @@ const register = async () => {
   } catch (e) {
     // 拦截器已提示“用户名已存在”等错误
   }
-}
-
-const goLogin = () => {
-  router.push('/login')
 }
 </script>

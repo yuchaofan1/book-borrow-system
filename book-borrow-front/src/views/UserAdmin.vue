@@ -1,61 +1,85 @@
 <template>
-  <div class="page">
-    <div class="head">
-      <h2>用户管理</h2>
+  <div class="page admin-page">
+    <header class="page-head">
+      <div class="page-head-copy">
+        <p class="eyebrow">ADMINISTRATION · 用户</p>
+        <h1 class="page-title">用户管理</h1>
+        <p class="page-sub">管理读者账号、启用状态与角色权限。禁用后，该账号的登录态会立即失效。</p>
+      </div>
+      <div class="head-actions">
+        <el-tag effect="plain">共 {{ total }} 位用户</el-tag>
+        <el-button @click="load">刷新列表</el-button>
+      </div>
+    </header>
+
+    <section class="filter-bar">
       <el-input
         v-model="keyword"
+        class="user-search"
         placeholder="按用户名或姓名搜索"
         clearable
-        style="width: 240px; margin-left: 16px;"
         @keyup.enter="search"
       />
       <el-button type="primary" @click="search">搜索</el-button>
       <el-button @click="reset">重置</el-button>
-    </div>
+      <span class="filter-note">角色调整后立即生效，不需要用户重新登录</span>
+    </section>
 
-    <el-table :data="list" border style="margin-top: 16px;">
-      <el-table-column prop="id" label="ID" width="70"></el-table-column>
-      <el-table-column prop="username" label="用户名" min-width="130"></el-table-column>
-      <el-table-column prop="name" label="姓名" min-width="110"></el-table-column>
-      <el-table-column label="角色" width="110">
-        <template #default="{ row }">
-          <el-tag :type="row.role === 'admin' ? 'danger' : 'info'">
-            {{ row.role === 'admin' ? '管理员' : '普通用户' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="账号状态" width="110">
-        <template #default="{ row }">
-          <el-tag :type="row.enabled === 0 ? 'danger' : 'success'">
-            {{ row.enabled === 0 ? '已禁用' : '启用' }}
-          </el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="注册时间" width="170">
-        <template #default="{ row }">{{ fmt(row.createTime) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="330">
-        <template #default="{ row }">
-          <el-button size="small" @click="toggleEnabled(row)" :type="row.enabled === 0 ? 'success' : 'warning'">
-            {{ row.enabled === 0 ? '启用' : '禁用' }}
-          </el-button>
-          <el-button size="small" @click="resetPassword(row)">重置密码</el-button>
-          <el-button size="small" type="primary" @click="changeRole(row)">
-            {{ row.role === 'admin' ? '设为普通用户' : '设为管理员' }}
-          </el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+    <section class="table-card">
+      <el-table :data="list">
+        <el-table-column prop="id" label="ID" width="64"></el-table-column>
+        <el-table-column label="用户名" min-width="130">
+          <template #default="{ row }">
+            <span class="user-name">{{ row.username }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="姓名" min-width="104"></el-table-column>
+        <el-table-column label="角色" width="105">
+          <template #default="{ row }">
+            <el-tag :type="row.role === 'admin' ? 'danger' : 'info'" effect="plain">
+              {{ row.role === 'admin' ? '管理员' : '普通用户' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="账号状态" width="105">
+          <template #default="{ row }">
+            <el-tag :type="row.enabled === 0 ? 'danger' : 'success'" effect="plain">
+              {{ row.enabled === 0 ? '已禁用' : '启用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="注册时间" width="150">
+          <template #default="{ row }">{{ fmt(row.createTime) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="300">
+          <template #default="{ row }">
+            <el-button
+              size="small"
+              :type="row.enabled === 0 ? 'success' : 'warning'"
+              @click="toggleEnabled(row)"
+            >
+              {{ row.enabled === 0 ? '启用' : '禁用' }}
+            </el-button>
+            <el-button size="small" @click="resetPassword(row)">重置密码</el-button>
+            <el-button size="small" type="primary" @click="changeRole(row)">
+              {{ row.role === 'admin' ? '设为普通用户' : '设为管理员' }}
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <el-pagination
-      style="margin-top: 16px; justify-content: flex-end;"
-      background
-      layout="total, prev, pager, next"
-      :total="total"
-      :page-size="size"
-      :current-page="page"
-      @current-change="changePage"
-    />
+      <div v-if="total > 0" class="table-footer">
+        <el-pagination
+          background
+          layout="total, prev, pager, next"
+          :total="total"
+          :page-size="size"
+          :current-page="page"
+          :hide-on-single-page="true"
+          @current-change="changePage"
+        />
+      </div>
+    </section>
   </div>
 </template>
 
@@ -158,16 +182,24 @@ onMounted(load)
 </script>
 
 <style scoped>
-.page {
-  padding: 20px;
+.admin-page {
+  padding-top: 4px;
 }
-.head {
-  display: flex;
-  align-items: center;
+
+.user-name {
+  color: #453326;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
 }
-.head h2 {
-  margin: 0;
-  font-size: 18px;
-  color: #303133;
+
+.user-search {
+  width: min(280px, 100%);
+}
+
+@media (max-width: 640px) {
+  .user-search {
+    width: 100%;
+  }
 }
 </style>
