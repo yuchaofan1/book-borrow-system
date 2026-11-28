@@ -18,6 +18,14 @@
         from borrow where user_id = #{userId}
     </select>
 
+    <select id="selectUnreturnedByUserAndBook" resultType="com.book.entity.Borrow">
+        select id,user_id,book_id,borrow_time,return_time
+        from borrow
+        where user_id = #{userId} and book_id = #{bookId} and return_time is null
+            limit 1
+    </select>
+
+
     <update id="updateReturnTime">
         update borrow set return_time = #{returnTime} where id = #{id}
     </update>

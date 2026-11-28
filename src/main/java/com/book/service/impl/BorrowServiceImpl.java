@@ -24,8 +24,16 @@ public class BorrowServiceImpl implements BorrowService {
         Integer bookId = borrow.getBookId();          // 取出要借的书
         Book book = bookMapper.selectById(bookId);    // 查这本书
         if (book == null) return false;               // 查不到就失败
-        if (book.getStock() == null || book.getStock() <= 0) return false;   // 没库存就失败
+        if (book.getStock() == null || book.getStock() <= 0)
+            return false;   // 没库存就失败
+        if(borrow.getUserId()==null)
+            return false;
+        if (borrowMapper.selectUnreturnedByUserAndBook(borrow.getUserId(), bookId) != null)
+        {
+            return false;
+        }
         int rows = bookMapper.decreaseStock(bookId);  // 扣库存，拿影响行数
+
         if (rows == 0) return false;// 一行没改到 = 被别人抢光了
         borrow.setBorrowTime(new Date());             // 原来的三行，接在这里
         borrow.setReturnTime(null);
