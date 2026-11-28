@@ -26,7 +26,7 @@ EXIT;
 ```
 
 ```bash
-sudo mysql -uroot -p book_borrow < sql/book_borrow.sql
+sudo mysql -uroot -p < book_borrow.sql
 ```
 
 脚本会建表并写入演示账号：
