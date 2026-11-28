@@ -2,32 +2,54 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.book.mapper.BorrowMapper">
+    <sql id="borrowColumns">id,user_id,book_id,borrow_time,due_time,return_time</sql>
+
+    <sql id="adminFilter">
+        <where>
+            <if test="userId != null">and user_id = #{userId}</if>
+            <if test="bookId != null">and book_id = #{bookId}</if>
+            <if test="status == 'borrowing'">
+                and return_time is null and (due_time is null or due_time &gt;= now())
+            </if>
+            <if test="status == 'overdue'">
+                and return_time is null and due_time is not null and due_time &lt; now()
+            </if>
+            <if test="status == 'returned'">and return_time is not null</if>
+        </where>
+    </sql>
 
     <insert id="insertBorrow">
-        insert into borrow(user_id,book_id,borrow_time,return_time)
-        values(#{userId},#{bookId},#{borrowTime},#{returnTime})
+        insert into borrow(user_id,book_id,borrow_time,due_time,return_time)
+        values(#{userId},#{bookId},#{borrowTime},#{dueTime},#{returnTime})
     </insert>
 
     <select id="selectById" resultType="com.book.entity.Borrow">
-        select id,user_id,book_id,borrow_time,return_time
-        from borrow where id = #{id}
+        select <include refid="borrowColumns"/> from borrow where id = #{id}
     </select>
 
     <select id="selectByUserId" resultType="com.book.entity.Borrow">
-        select id,user_id,book_id,borrow_time,return_time
-        from borrow where user_id = #{userId}
+        select <include refid="borrowColumns"/> from borrow where user_id = #{userId} order by id desc
+    </select>
+
+    <select id="selectAllAdmin" resultType="com.book.entity.Borrow">
+        select <include refid="borrowColumns"/> from borrow
+        <include refid="adminFilter"/>
+        order by id desc
+        limit #{offset}, #{size}
+    </select>
+
+    <select id="countAllAdmin" resultType="long">
+        select count(*) from borrow
+        <include refid="adminFilter"/>
     </select>
 
     <select id="selectUnreturnedByUserAndBook" resultType="com.book.entity.Borrow">
-        select id,user_id,book_id,borrow_time,return_time
-        from borrow
+        select <include refid="borrowColumns"/> from borrow
         where user_id = #{userId} and book_id = #{bookId} and return_time is null
-            limit 1
+        limit 1
     </select>
-
 
     <update id="updateReturnTime">
         update borrow set return_time = #{returnTime} where id = #{id}
     </update>
-
 </mapper>

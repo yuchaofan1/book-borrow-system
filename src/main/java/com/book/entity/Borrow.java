@@ -9,5 +9,6 @@ public class Borrow {
     private Integer userId;
     private Integer bookId;
     private Date borrowTime;
+    private Date dueTime;
     private Date returnTime;
 }

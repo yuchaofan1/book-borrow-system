@@ -50,11 +50,7 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- BCrypt 密码加密（版本由 Spring Boot 父 POM 管理） -->
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-crypto</artifactId>
-        </dependency>
+        <!-- BCrypt 密码加密已撤除（恢复明文存储） -->
         <!-- 测试 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

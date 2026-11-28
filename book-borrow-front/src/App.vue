@@ -5,9 +5,15 @@
       <nav class="nav">
         <router-link to="/book" class="nav-item">图书列表</router-link>
         <router-link to="/borrow" class="nav-item">我的借阅</router-link>
+        <router-link to="/profile" class="nav-item">个人中心</router-link>
+        <router-link v-if="isAdmin" to="/admin/users" class="nav-item">用户管理</router-link>
+        <router-link v-if="isAdmin" to="/admin/borrows" class="nav-item">借阅管理</router-link>
       </nav>
       <div class="account">
         <span class="who">{{ user.name || user.username }}</span>
+        <el-tag size="small" :type="user.role === 'admin' ? 'danger' : 'info'">
+          {{ user.role === 'admin' ? '管理员' : '普通用户' }}
+        </el-tag>
         <el-button link type="primary" @click="logout">退出</el-button>
       </div>
     </header>
@@ -16,12 +22,13 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 const user = ref(null)
+const isAdmin = computed(() => user.value?.role === 'admin')
 
 // 登录状态存在 localStorage 里，路由一变就重新读一次，
 // 这样登录成功跳转后导航栏能立刻出现

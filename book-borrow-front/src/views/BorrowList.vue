@@ -11,17 +11,18 @@
       <el-table-column label="书名">
         <template #default="{ row }">{{ bookName(row.bookId) }}</template>
       </el-table-column>
-      <el-table-column label="借书时间" width="180">
+      <el-table-column label="借书时间" width="170">
         <template #default="{ row }">{{ fmt(row.borrowTime) }}</template>
       </el-table-column>
-      <el-table-column label="归还时间" width="180">
+      <el-table-column label="应还时间" width="170">
+        <template #default="{ row }">{{ fmt(row.dueTime) }}</template>
+      </el-table-column>
+      <el-table-column label="归还时间" width="170">
         <template #default="{ row }">{{ fmt(row.returnTime) }}</template>
       </el-table-column>
       <el-table-column label="状态" width="110">
         <template #default="{ row }">
-          <el-tag :type="row.returnTime ? 'success' : 'warning'">
-            {{ row.returnTime ? '已归还' : '未归还' }}
-          </el-tag>
+          <el-tag :type="statusType(row)">{{ statusText(row) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="120">
@@ -73,6 +74,18 @@ const load = async () => {
   } catch (e) {
     // 提示交给拦截器
   }
+}
+
+const statusText = (row) => {
+  if (row.returnTime) return '已归还'
+  if (row.dueTime && new Date(row.dueTime) < new Date()) return '已逾期'
+  return '在借'
+}
+
+const statusType = (row) => {
+  if (row.returnTime) return 'success'
+  if (row.dueTime && new Date(row.dueTime) < new Date()) return 'danger'
+  return 'warning'
 }
 
 const doReturn = async (row) => {
