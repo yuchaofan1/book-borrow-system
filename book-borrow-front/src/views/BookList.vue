@@ -57,8 +57,7 @@ const bookForm = ref({
 
 // 获取图书列表
 const getList = async () => {
-  const res = await request.get('/book/list')
-  bookList.value = res.data
+  bookList.value =await request.get('/book/list')
 }
 
 // 打开新增
@@ -77,6 +76,7 @@ const openEdit = (row) => {
 
 // 提交
 const submit = async () => {
+  try{
   if (isEdit.value) {
     await request.put('/book/update', bookForm.value)
     ElMessage.success('修改成功')
@@ -86,15 +86,20 @@ const submit = async () => {
   }
   dialogVisible.value = false
   getList()
+}catch(e){
+  // ElMessage.error('操作失败')
+}
 }
 
 // 删除
 const delBook = async (id) => {
-  await request.delete(`/book/${id}`)
+  try{
+      await request.delete(`/book/${id}`)
   ElMessage.success('删除成功')
   getList()
-}
-
+  }
+catch(e){
+}}
 onMounted(() => {
   getList()
 })

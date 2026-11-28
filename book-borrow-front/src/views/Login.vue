@@ -29,15 +29,16 @@ const form = ref({
 })
 
 const login = async () => {
-  const res = await request.post('/user/login', form.value)
-  if (res.data.username) {
+  try {
+    const user = await request.post('/user/login', form.value)
     ElMessage.success('登录成功')
-    localStorage.setItem('user', JSON.stringify(res.data))
+    localStorage.setItem('user', JSON.stringify(user))
     router.push('/book')
-  } else {
-    ElMessage.error('账号或密码错误')
+  } catch (e) {
+    // 错误提示由拦截器统一弹出
   }
 }
+
 
 const goRegister = () => {
   router.push('/register')

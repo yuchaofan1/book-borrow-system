@@ -40,15 +40,13 @@ const form = ref({
 })
 
 const register = async () => {
-  const res = await request.post('/user/register', form.value)
-  if (res.data === '注册成功') {
+  try {
+    await request.post('/user/register', form.value)
     ElMessage.success('注册成功，请登录')
     router.push('/login')
-  } else {
-    ElMessage.error(res.data)
+  } catch (e) {
+    // 拦截器已提示“用户名已存在”等错误
   }
 }
-const goLogin = () => {
-  router.push('/login')
-}
+
 </script>
