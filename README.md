@@ -157,7 +157,7 @@ npm run dev
 
 ## 部署
 
-`deploy/` 下已提供 Nginx 配置、systemd 服务文件、打包好的 jar 与前端 dist，以及完整的服务器部署步骤。也可以按 `deploy/README.md` 在自己的云服务器上重新打包部署。
+`deploy/book-borrow-deploy.zip` 是可直接上传服务器的整包，包含后端 jar、前端 dist、建库脚本、Nginx 与 systemd 配置；具体步骤见 `deploy/README.md`。
 
 ## 已知限制
 
