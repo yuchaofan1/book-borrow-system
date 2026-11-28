@@ -2,7 +2,7 @@
 
 Spring Boot + Vue 3 前后端分离的图书借阅系统，覆盖用户注册登录、图书增删改查、借书还书与个人借阅记录查询。
 
-后端按 controller / service / mapper 三层组织，借还书环节有库存校验与条件扣减、事务保证；前端基于 Vue 3 + Element Plus，包含登录、注册、图书列表三个页面。
+后端按 controller / service / mapper 三层组织，接口统一返回 `{code, message, data}`，异常由全局处理器兜底；密码用 BCrypt 加密存储、响应中不返回密码字段；借还书环节有库存校验与条件扣减、重复借阅拦截、事务保证。前端基于 Vue 3 + Element Plus，包含登录、注册、图书列表、我的借阅四个页面，带路由登录守卫。
 
 ## 技术栈
 
@@ -13,8 +13,9 @@ Spring Boot + Vue 3 前后端分离的图书借阅系统，覆盖用户注册登
 | Java | 11 | 运行环境 |
 | Spring Boot | 2.7.15 | Web 框架 |
 | MyBatis Spring Boot Starter | 2.3.0 | 数据访问 |
-| MySQL | 5.0 | 数据库 |
-| MySQL Connector/J | 5.1.49 | JDBC 驱动 |
+| MySQL | 8.2 | 数据库（本机实例监听 3307） |
+| MySQL Connector/J | 8.0.33 | JDBC 驱动（`com.mysql:mysql-connector-j`） |
+| Spring Security Crypto | 继承父 POM | BCrypt 密码加密 |
 | Lombok | 继承父 POM | 简化实体类 |
 
 **前端**
@@ -32,17 +33,20 @@ Spring Boot + Vue 3 前后端分离的图书借阅系统，覆盖用户注册登
 已完成：
 
 - 用户注册（用户名唯一校验）、用户登录、按 id 查询、修改用户信息
+- 密码 BCrypt 加密入库，登录响应不含密码字段
 - 图书新增、修改、删除、按 id 查询、查询全部
-- 借书：校验图书是否存在、库存是否充足，条件更新扣减库存，写入借阅记录
+- 借书：校验图书是否存在、库存是否充足、是否已重复借阅，条件更新扣减库存，写入借阅记录
 - 还书：校验记录是否存在、是否已归还，更新归还时间并回补库存
 - 借还书全流程加 `@Transactional`，写库失败抛异常触发回滚
 - 查询某用户的借阅记录
+- 所有接口统一返回 `{code, message, data}`，全局异常处理区分参数/业务/系统异常
+- 前端登录守卫、图书列表借书按钮、「我的借阅」页查看与归还
 
 尚未实现（见「后续计划」）：
 
-- 同一用户对同一本书重复借阅的拦截
-- 统一返回体与全局异常处理
-- 密码加密存储、Token 鉴权、接口脱敏
+- Token 鉴权（当前登录态仅存前端，接口未校验身份）
+- 图书列表的分页与搜索
+- 前端后端地址可配置（现写死 `localhost:8080`）
 
 ## 目录结构
 
@@ -59,7 +63,7 @@ SpringBoot+Vue/
 │   └── application.yml      # 数据源与 MyBatis 配置
 ├── sql/book_borrow.sql      # 建库建表脚本
 ├── book-borrow-front/       # Vue 3 前端
-│   ├── src/views/           # Login / Register / BookList
+│   ├── src/views/           # Login / Register / BookList / BorrowList
 │   ├── src/router/          # 路由表
 │   └── src/utils/request.js # Axios 实例
 └── pom.xml
@@ -67,14 +71,18 @@ SpringBoot+Vue/
 
 ## 接口说明
 
-基础地址：`http://localhost:8080`
+所有接口返回统一结构，`data` 为业务数据，`code` 非 200 时 `message` 为失败原因：
+
+```json
+{ "code": 200, "message": "success", "data": { } }
+```
 
 ### 用户
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/user/register` | 注册，用户名重复返回「用户名已存在」 |
-| POST | `/user/login` | 登录，成功返回用户对象，失败返回提示字符串 |
+| POST | `/user/login` | 登录，成功返回用户对象（不含密码），失败返回 400 与提示 |
 | GET | `/user/{id}` | 按 id 查询用户 |
 | PUT | `/user` | 修改用户信息 |
 
@@ -109,11 +117,11 @@ SpringBoot+Vue/
 
 **1. 准备数据库**
 
-在 MySQL 中创建 `book_borrow` 库，执行 `sql/book_borrow.sql`。
+使用 MySQL 8.x，建库 `book_borrow` 后执行 `sql/book_borrow.sql`。本机示例用的是 3307 端口的实例（`root/123456`），如用默认 3306 需同步改 `application.yml`。
 
 **2. 启动后端**
 
-修改 `src/main/resources/application.yml` 中的数据库账号密码，然后运行 `BookBorrowApplication`，默认端口 8080。
+确认 `src/main/resources/application.yml` 中的端口、账号密码与本地实例一致，然后运行 `BookBorrowApplication`，默认端口 8080。
 
 **3. 启动前端**
 
@@ -127,17 +135,14 @@ npm run dev
 
 ## 已知限制
 
-- 接口返回格式不统一：成功返回中文字符串或实体对象，失败也是 HTTP 200
-- 密码明文入库，登录接口返回完整用户对象，没有 Token 鉴权
-- 图书列表没有分页与搜索
-- 数据库为 MySQL 5.0，不支持生成列，无法用唯一索引做「未归还记录去重」
+- 没有 Token 鉴权，登录态只存在前端 localStorage，接口可被直接调用
+- 图书列表没有分页与搜索，数据量大了会一次全查
+- 「未归还记录去重」在 service 层校验而非数据库唯一索引，高并发下仍有极小的穿透窗口
 - 前端 `request.js` 中后端地址写死为 `localhost:8080`
 
 ## 后续计划
 
-- 借书前在 service 层查询未归还记录，拦截重复借阅
-- 引入统一返回体（code / message / data）与全局异常处理
-- BCrypt 加密密码，登录返回脱敏，接入 JWT 鉴权
-- 补借阅记录与还书操作页面
-- 升级 MySQL 至 8.0，同步调整驱动与连接串
+- 接入 JWT 鉴权与接口级身份校验
+- 图书列表加分页、按书名/作者搜索
+- 用数据库唯一索引或锁表替代 service 层去重
 - 清理前端模板残留文件与后端冗余注释

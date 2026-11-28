@@ -2,17 +2,22 @@ server:
   port: 8080
 spring:
   datasource:
-    driver-class-name: com.mysql.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/book_borrow?useUnicode=true&characterEncoding=utf8
+    # MySQL 8.x 驱动类，旧类 com.mysql.jdbc.Driver 在新驱动中已删除
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 8.x 必须显式指定 serverTimezone；allowPublicKeyRetrieval 用于 caching_sha2_password 认证
+    url: jdbc:mysql://localhost:3307/book_borrow?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
+  # Date 序列化统一按东八区，避免接口返回的日期比库里少 8 小时
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
 mybatis:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: com.book.entity
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
 logging:
   level:
     com.book.mapper: debug
-spring.jackson.time-zone: GMT+8

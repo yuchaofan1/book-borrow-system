@@ -7,8 +7,11 @@
       <el-table-column prop="author" label="作者"></el-table-column>
       <el-table-column prop="publisher" label="出版社"></el-table-column>
       <el-table-column prop="stock" label="库存" width="100"></el-table-column>
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="300">
         <template #default="scope">
+          <el-button size="small" type="primary" :disabled="scope.row.stock <= 0" @click="borrowBook(scope.row)">
+            {{ scope.row.stock <= 0 ? '无库存' : '借书' }}
+          </el-button>
           <el-button size="small" @click="openEdit(scope.row)">编辑</el-button>
           <el-button size="small" type="danger" @click="delBook(scope.row.id)">删除</el-button>
         </template>
@@ -58,6 +61,22 @@ const bookForm = ref({
 // 获取图书列表
 const getList = async () => {
   bookList.value =await request.get('/book/list')
+}
+
+// 借书：userId 从登录态里取，bookId 是被点的那一行
+const borrowBook = async (row) => {
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  if (!user) {
+    ElMessage.error('请先登录')
+    return
+  }
+  try {
+    await request.post('/borrow/add', { userId: user.id, bookId: row.id })
+    ElMessage.success(`《${row.bookName}》借阅成功`)
+    getList()
+  } catch (e) {
+    // 库存不足、重复借阅等提示由拦截器统一弹出
+  }
 }
 
 // 打开新增
