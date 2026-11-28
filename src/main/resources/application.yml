@@ -15,3 +15,4 @@ mybatis:
 logging:
   level:
     com.book.mapper: debug
+spring.jackson.time-zone: GMT+8

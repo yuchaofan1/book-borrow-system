@@ -1,5 +1,6 @@
 package com.book.controller;
 
+import com.book.common.Result;
 import com.book.entity.Book;
 import com.book.service.BookService;
 import org.springframework.web.bind.annotation.*;
@@ -13,30 +14,33 @@ public class BookController {
     private BookService bookService;
 
     @PostMapping("/add")
-    public String add(@RequestBody Book book){
+    public Result<Void> add(@RequestBody Book book){
         boolean ok = bookService.addBook(book);
-        return ok ? "新增图书成功" : "新增失败";
+        return ok ? Result.ok("新增图书成功", null) : Result.fail(400, "新增失败");
     }
 
     @GetMapping("/{id}")
-    public Book getById(@PathVariable Integer id){
-        return bookService.getBookById(id);
+    public Result<Book> getById(@PathVariable Integer id){
+        Book book = bookService.getBookById(id);
+        if (book == null) return Result.fail(400, "图书不存在");
+        return Result.ok(book);
     }
 
     @GetMapping("/list")
-    public List<Book> list(){
-        return bookService.listBook();
+    public Result<List<Book>> list(){
+        return Result.ok(bookService.listBook());
     }
 
     @PutMapping("/update")
-    public String update(@RequestBody Book book){
+    public Result<Void> update(@RequestBody Book book){
         boolean ok = bookService.updateBook(book);
-        return ok ? "修改成功" : "修改失败";
+        return ok ? Result.ok("修改成功", null) : Result.fail(400, "修改失败");
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Integer id){
+    public Result<Void> delete(@PathVariable Integer id){
         boolean ok = bookService.deleteBook(id);
-        return ok ? "删除成功" : "删除失败";
+        return ok ? Result.ok("删除成功", null) : Result.fail(400, "删除失败");
     }
+
 }
