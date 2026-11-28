@@ -1,0 +1,21 @@
+[Unit]
+Description=Book Borrow System
+After=network.target mysql.service
+
+[Service]
+User=bookborrow
+WorkingDirectory=/opt/book-borrow
+Environment=DB_HOST=127.0.0.1
+Environment=DB_PORT=3306
+Environment=DB_NAME=book_borrow
+Environment=DB_USER=book_borrow
+Environment=DB_PASSWORD=change-me
+Environment=JWT_SECRET=change-me-to-a-random-32-char-secret
+Environment=JWT_EXPIRE_HOURS=24
+ExecStart=/usr/bin/java -jar /opt/book-borrow/book-borrow.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

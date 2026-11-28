@@ -52,6 +52,14 @@ build/
 .cache/
 
 # --------------------------
+# 部署包二进制产物（配置与说明仍提交）
+# --------------------------
+deploy/book-borrow.jar
+deploy/front-dist/
+deploy/*.zip
+deploy/book_borrow.sql
+
+# --------------------------
 # 本地临时文件
 # --------------------------
 test.http

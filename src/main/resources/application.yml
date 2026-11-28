@@ -1,13 +1,13 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 spring:
   datasource:
     # MySQL 8.x 驱动类，旧类 com.mysql.jdbc.Driver 在新驱动中已删除
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 8.x 必须显式指定 serverTimezone；allowPublicKeyRetrieval 用于 caching_sha2_password 认证
-    url: jdbc:mysql://localhost:3307/book_borrow?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/${DB_NAME:book_borrow}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:123456}
   # Date 序列化统一按东八区，避免接口返回的日期比库里少 8 小时
   jackson:
     time-zone: GMT+8
@@ -18,6 +18,10 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+jwt:
+  # 部署时必须通过环境变量 JWT_SECRET 换成随机长字符串（至少 32 个字符）
+  secret: ${JWT_SECRET:book-borrow-local-dev-secret-key-2026-change-me}
+  expire-hours: ${JWT_EXPIRE_HOURS:24}
 logging:
   level:
     com.book.mapper: debug

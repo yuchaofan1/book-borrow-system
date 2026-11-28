@@ -39,6 +39,7 @@ watch(() => route.fullPath, refresh, { immediate: true })
 
 const logout = () => {
   localStorage.removeItem('user')
+  localStorage.removeItem('token')
   user.value = null
   router.push('/login')
 }

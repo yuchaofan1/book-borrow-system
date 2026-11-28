@@ -29,7 +29,8 @@ const router = createRouter({
 const publicPaths = ['/login', '/register']
 router.beforeEach((to) => {
   const raw = localStorage.getItem('user')
-  if (!publicPaths.includes(to.path) && !raw) {
+  const token = localStorage.getItem('token')
+  if (!publicPaths.includes(to.path) && (!raw || !token)) {
     return '/login'
   }
   if (to.meta.requiresAdmin) {

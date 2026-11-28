@@ -1,5 +1,8 @@
 package com.book.controller;
 
+import com.book.common.AuthInterceptor;
+import com.book.common.JwtUtil;
+import com.book.common.LoginResult;
 import com.book.common.PageResult;
 import com.book.common.Result;
 import com.book.entity.User;
@@ -12,12 +15,14 @@ import javax.annotation.Resource;
 public class UserController {
     @Resource
     private UserService userService;
+    @Resource
+    private JwtUtil jwtUtil;
 
     @PostMapping("/login")
-    public Result<User> login(@RequestBody User user) {
+    public Result<LoginResult> login(@RequestBody User user) {
         User loginUser = userService.login(user.getUsername(), user.getPassword());
         if (loginUser == null) return Result.fail(400, "账号或密码错误");
-        return Result.ok(loginUser);
+        return Result.ok(new LoginResult(jwtUtil.createToken(loginUser), loginUser));
     }
 
     @PostMapping("/register")
@@ -27,14 +32,23 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public Result<User> getById(@PathVariable Integer id) {
+    public Result<User> getById(@PathVariable Integer id,
+                                @RequestAttribute(AuthInterceptor.ATTR_USER_ID) Integer currentUserId,
+                                @RequestAttribute(AuthInterceptor.ATTR_USER_ROLE) String currentRole) {
+        if (!"admin".equals(currentRole) && !id.equals(currentUserId)) {
+            return Result.fail(403, "无权查看该用户");
+        }
         User user = userService.getUserById(id);
         if (user == null) return Result.fail(400, "用户不存在");
         return Result.ok(user);
     }
 
     @PutMapping
-    public Result<Void> update(@RequestBody User user) {
+    public Result<Void> update(@RequestBody User user,
+                               @RequestAttribute(AuthInterceptor.ATTR_USER_ID) Integer currentUserId) {
+        if (user.getId() == null || !user.getId().equals(currentUserId)) {
+            return Result.fail(403, "只能修改自己的资料");
+        }
         boolean ok = userService.updateUser(user);
         return ok ? Result.ok("修改成功", null) : Result.fail(400, "修改失败");
     }

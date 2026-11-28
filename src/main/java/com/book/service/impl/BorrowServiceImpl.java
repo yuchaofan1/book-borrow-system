@@ -59,9 +59,12 @@ public class BorrowServiceImpl implements BorrowService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean returnBook(Integer borrowId) {
+    public boolean returnBook(Integer borrowId, Integer currentUserId, String currentRole) {
         Borrow borrow = borrowMapper.selectById(borrowId);
         if (borrow == null) return false;
+        if (!"admin".equals(currentRole) && !java.util.Objects.equals(borrow.getUserId(), currentUserId)) {
+            throw new IllegalArgumentException("无权操作他人的借阅记录");
+        }
         if (borrow.getReturnTime() != null) return false;
         borrow.setReturnTime(new Date());
         int rows = borrowMapper.updateReturnTime(borrow);

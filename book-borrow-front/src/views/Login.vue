@@ -38,9 +38,10 @@ const login = async () => {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) return
   try {
-    const user = await request.post('/user/login', form.value)
+    const result = await request.post('/user/login', form.value)
     ElMessage.success('登录成功')
-    localStorage.setItem('user', JSON.stringify(user))
+    localStorage.setItem('token', result.token)
+    localStorage.setItem('user', JSON.stringify(result.user))
     router.push('/book')
   } catch (e) {
     // 错误提示由拦截器统一弹出
