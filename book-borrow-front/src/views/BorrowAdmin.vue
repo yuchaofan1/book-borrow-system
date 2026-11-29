@@ -14,9 +14,9 @@
 
     <section class="filter-bar">
       <el-input
-        v-model.number="filters.userId"
-        class="id-filter"
-        placeholder="用户 ID"
+        v-model="filters.userKeyword"
+        class="user-filter"
+        placeholder="用户 ID 或用户名"
         clearable
       />
       <el-input
@@ -33,11 +33,11 @@
       </el-select>
       <el-button type="primary" @click="search">查询</el-button>
       <el-button @click="reset">重置</el-button>
-      <span class="filter-note">代还只对未归还记录生效</span>
+      <span class="filter-note">借阅人支持用户名或用户 ID</span>
     </section>
 
     <section class="table-card">
-      <el-table :data="list">
+      <el-table :data="list" empty-text="没有符合条件的借阅记录">
         <el-table-column prop="id" label="记录 ID" width="76"></el-table-column>
         <el-table-column label="借阅人" width="135">
           <template #default="{ row }">{{ userName(row.userId) }}</template>
@@ -96,7 +96,8 @@ const books = ref([])
 const page = ref(1)
 const size = ref(10)
 const total = ref(0)
-const filters = ref({ userId: undefined, bookId: undefined, status: '' })
+const appliedUserId = ref(undefined)
+const filters = ref({ userKeyword: '', bookId: undefined, status: '' })
 
 const fmt = (value) => {
   if (!value) return '—'
@@ -134,7 +135,7 @@ const load = async () => {
       params: {
         page: page.value,
         size: size.value,
-        userId: filters.value.userId || undefined,
+        userId: appliedUserId.value || undefined,
         bookId: filters.value.bookId || undefined,
         status: filters.value.status || undefined
       }
@@ -160,12 +161,30 @@ const loadRefs = async () => {
 }
 
 const search = () => {
+  const keyword = String(filters.value.userKeyword || '').trim()
+  let userId
+  if (keyword) {
+    if (/^\d+$/.test(keyword)) {
+      userId = Number(keyword)
+    } else {
+      const matched = users.value.find(
+        (u) => u.username.toLowerCase() === keyword.toLowerCase() || u.name === keyword
+      )
+      if (!matched) {
+        ElMessage.error(`没有找到用户「${keyword}」，请检查用户名或用户 ID`)
+        return
+      }
+      userId = matched.id
+    }
+  }
+  appliedUserId.value = userId
   page.value = 1
   load()
 }
 
 const reset = () => {
-  filters.value = { userId: undefined, bookId: undefined, status: '' }
+  filters.value = { userKeyword: '', bookId: undefined, status: '' }
+  appliedUserId.value = undefined
   page.value = 1
   load()
 }
@@ -196,6 +215,10 @@ onMounted(() => {
   padding-top: 4px;
 }
 
+.user-filter {
+  width: 150px;
+}
+
 .id-filter {
   width: 112px;
 }
@@ -212,6 +235,7 @@ onMounted(() => {
 }
 
 @media (max-width: 640px) {
+  .user-filter,
   .id-filter,
   .status-filter {
     width: 100%;
